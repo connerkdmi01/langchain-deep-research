@@ -23,7 +23,7 @@ class ResearchState(TypedDict):
 class ResearchConfig(BaseModel):
     num_searches: int = Field(default=3, ge=1, le=10)
     max_iterations: int = Field(default=2, ge=1, le=5)
-    model: str = "claude-sonnet-4-20250514"
+    model: str = "gpt-4o"
     search_api: Literal["tavily", "exa"] = "tavily"
     report_structure: Literal["standard", "bullet", "academic"] = "standard"
     system_prompt: str = DEFAULT_SYSTEM_PROMPT

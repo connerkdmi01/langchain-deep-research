@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import logging
 
-from langchain_anthropic import ChatAnthropic
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
 from langchain_core.runnables import RunnableConfig
 
 from ..tools.search import run_searches
@@ -22,8 +22,8 @@ def _get_config(config: RunnableConfig) -> ResearchConfig:
     return config.get("configurable", {}).get("research_config", ResearchConfig())
 
 
-def _build_llm(model: str) -> ChatAnthropic:
-    return ChatAnthropic(model=model)
+def _build_llm(model: str) -> ChatOpenAI:
+    return ChatOpenAI(model=model)
 
 
 def _format_results_summary(results: list[dict]) -> str:
@@ -82,8 +82,7 @@ async def write_report(state: ResearchState, config: RunnableConfig) -> dict:
         report_structure=report_fmt,
     )
     response = await llm.ainvoke(
-        [HumanMessage(content=prompt)],
-        config={"system": cfg.system_prompt},
+        [SystemMessage(content=cfg.system_prompt), HumanMessage(content=prompt)],
     )
     report_text = response.content
     return {
